@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Math Print Studio</title>
+<meta name="theme-color" content="#1D2745">
+
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<style id="paperStyleTag">@media print { @page { size: A4; } }</style>
+
+<script>
+  window.MathJax = {
+    tex: {
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']]
+    },
+    svg: { fontCache: 'global' }
+  };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</head>
+<body>
+
+<div class="app-shell">
+
+  <div class="topbar no-print">
+    <div class="brand">
+      <span class="mark">Math Print Studio</span>
+      <span class="tagline">Composing Room</span>
+    </div>
+    <div class="topbar-actions">
+      <button id="saveSessionBtn" class="ghost-btn" title="Save session as a file (Ctrl/Cmd+S)">Save session</button>
+      <label class="ghost-btn" style="cursor:pointer;">
+        Load session
+        <input type="file" id="loadSessionInput" accept=".json" class="hidden">
+      </label>
+      <button id="themeToggleBtn" class="icon-btn" title="Toggle dark mode"></button>
+    </div>
+  </div>
+
+  <div id="restoreBanner" class="restore-banner hidden no-print">
+    <span>A previous session was found in this browser. Restore it?</span>
+    <div class="actions">
+      <button id="discardRestoreBtn">Discard</button>
+      <button id="restoreBtn" class="primary">Restore</button>
+    </div>
+  </div>
+
+  <p class="hero-note no-print">Drag in question files from multiple sources, arrange them into sections, fine-tune the print layout, and typeset a publication-ready question paper — MCQ or short-answer, with an optional table of contents and answer key.</p>
+
+  <div class="workspace">
+
+    <!-- Control Deck -->
+    <div class="control-deck no-print">
+
+      <div class="panel">
+        <h3 class="panel-title">Book details</h3>
+        <div class="field-row">
+          <label class="field-label">Title</label>
+          <input type="text" id="bookTitleInput" class="text-input" value="Mathematics Question Bank">
+        </div>
+        <div class="field-row">
+          <label class="field-label">Subtitle</label>
+          <input type="text" id="bookSubtitleInput" class="text-input" value="Practice Paper Compilation">
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3 class="panel-title">Print settings</h3>
+        <div class="field-grid-2 field-row">
+          <div>
+            <label class="field-label">Paper size</label>
+            <select id="paperSizeSelect" class="text-input">
+              <option value="a4">A4</option>
+              <option value="letter">US Letter</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label">Option columns</label>
+            <select id="optionColumnsSelect" class="text-input">
+              <option value="1">1 column</option>
+              <option value="2" selected>2 columns</option>
+            </select>
+          </div>
+        </div>
+        <div class="field-row">
+          <label class="field-label">Theme</label>
+          <select id="printThemeSelect" class="text-input">
+            <option value="color">Vibrant editorial</option>
+            <option value="mono">Classic monochrome</option>
+          </select>
+        </div>
+        <div class="field-row">
+          <label class="field-label">Base font size</label>
+          <div class="range-row">
+            <input type="range" id="fontSizeRange" min="9" max="13" step="0.5" value="11">
+            <span class="range-val" id="fontSizeVal">11pt</span>
+          </div>
+        </div>
+        <div class="toggle-row">
+          <span>Table of contents</span>
+          <label class="switch"><input type="checkbox" id="includeContents"><span class="slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <span>Answer key appendix</span>
+          <label class="switch"><input type="checkbox" id="includeAnswerKey"><span class="slider"></span></label>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3 class="panel-title">Print run stats</h3>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="num" id="statFiles">0</div><div class="label">Files</div></div>
+          <div class="stat-card"><div class="num" id="statQuestions">0</div><div class="label">Questions</div></div>
+          <div class="stat-card"><div class="num" id="statPages">0</div><div class="label">Approx. pages</div></div>
+          <div class="stat-card warn"><div class="num" id="statDuplicates">0</div><div class="label">Possible dupes</div></div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Main column -->
+    <div class="main-col">
+
+      <div id="dropZone" class="dropzone no-print">
+        <div class="dz-icon">
+          <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02"/></svg>
+        </div>
+        <div class="dz-title">Drag &amp; drop files here</div>
+        <div class="dz-sub">or click to browse</div>
+        <div class="dz-formats">.xlsx · .xls · .csv · .json</div>
+        <input type="file" id="multiFileInput" multiple accept=".xlsx,.xls,.csv,.json" class="hidden" onclick="event.stopPropagation()">
+      </div>
+
+      <div class="panel no-print">
+        <div class="queue-header">
+          <h3>File sequence &amp; sections</h3>
+          <button class="link-btn" onclick="clearAllFiles()">Clear all</button>
+        </div>
+
+        <div class="filter-bar" style="margin-bottom:16px;">
+          <input type="text" id="searchInput" class="text-input" placeholder="Search question text…">
+          <select id="filterTypeSelect" class="text-input">
+            <option value="all">All types</option>
+            <option value="mcq">MCQ only</option>
+            <option value="short">Short answer only</option>
+          </select>
+        </div>
+
+        <div id="fileQueue" class="empty-state">No components added yet. Drop your files above to begin.</div>
+      </div>
+
+      <p class="preview-label">Live preview — reflects exactly what will print</p>
+      <div id="bookContainer" class="print-preview-container theme-color hidden">
+        <div class="book-header">
+          <div class="header-line-thick"></div>
+          <div class="header-line-thin"></div>
+          <h1 id="liveBookTitle">Mathematics Question Bank</h1>
+          <p id="liveBookSubtitle" class="header-line-bottom">Practice Paper Compilation</p>
+        </div>
+        <div id="questionsList"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="action-bar no-print">
+    <label class="checkbox-row">
+      <input type="checkbox" id="autoReindex" checked>
+      Maintain continuous numbering across files
+    </label>
+    <button id="printBtn" class="primary-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+      Print book
+    </button>
+  </div>
+
+</div>
+
+<!-- Elements outside the app-shell so they overlay correctly and are excluded from print -->
+<div id="loadingOverlay" class="loading-overlay hidden no-print">
+  <div class="spinner-card"><div class="spinner"></div><span>Reading files…</span></div>
+</div>
+<div id="toastStack" class="toast-stack no-print"></div>
+
+<script src="app.js" defer></script>
+</body>
+</html>

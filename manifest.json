@@ -1,0 +1,19 @@
+{
+  "name": "Math Print Studio",
+  "short_name": "MathPrint",
+  "description": "Compose, edit, and typeset multi-source question papers into a print-ready book.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#FAF7F0",
+  "theme_color": "#1D2745",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
